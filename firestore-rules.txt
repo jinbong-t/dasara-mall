@@ -1,0 +1,20 @@
+// 기존 Firestore 규칙의 match /databases/{database}/documents { ... } 안에 아래를 더한다.
+// 이미 있는 규칙은 지우지 않는다. '선생님 이메일'은 교사 로그인 계정으로 바꾼다.
+
+function dasaraTeacher() {
+  return request.auth != null
+    && request.auth.token.email == '선생님 이메일';
+}
+match /dasara_room/{r} {
+  allow read: if true;
+  allow write: if dasaraTeacher();
+}
+match /dasara_seat/{id} {
+  allow get: if true;
+  allow list, delete: if dasaraTeacher();
+  allow create: if request.resource.data.keys()
+    .hasOnly(['room','num','nick','h','f','ts']);
+  allow update: if dasaraTeacher()
+    || (request.resource.data.room == resource.data.room
+      && request.resource.data.num == resource.data.num);
+}
